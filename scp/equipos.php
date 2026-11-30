@@ -10,7 +10,7 @@
 require('staff.inc.php');
 
 $puede = MaitsEquipos::puedeGestionar($thisstaff);
-$accion = $_REQUEST['a'] ?? '';
+$accion = is_string($_REQUEST['a'] ?? null) ? $_REQUEST['a'] : '';
 $errors = array();
 $equipo = null;
 

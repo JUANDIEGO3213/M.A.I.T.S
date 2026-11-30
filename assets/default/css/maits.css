@@ -581,6 +581,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   #header .maits-institucional { grid-column: 1; grid-row: auto; justify-self: center; margin-top: 0; }
   #header .maits-cuenta { justify-content: center; order: 1; }
   #header .maits-institucional { order: 2; }
+  /* "Hola, nombre" en su renglon y los dos botones juntos debajo */
+  .maits-cuenta .maits-hola { flex-basis: 100%; margin: 0 0 .15rem; }
   #nav { margin: 0 .5rem; }
   #nav li.maits-nav-agentes { margin-left: 0; }
   #content { margin: 1rem .5rem 0; padding: 1.25rem 1rem; }
@@ -629,3 +631,34 @@ a.maits-boton:hover,
 #landing_page .thread-body :not([class*="icon-"]) { font-family: var(--letra) !important; }
 #landing_page .thread-body h1:not([class*="icon-"]),
 #landing_page .thread-body h1 :not([class*="icon-"]) { font-family: var(--titulo) !important; }
+
+/* ---------- Celular y tablet chica: formularios que no quepan ----------
+   Registro, Mi perfil y "Consultar estado" usan tablas de osTicket con
+   anchos fijos (size="40", width="800", selector de zona horaria de 300px)
+   que se salian de la pantalla. */
+@media (max-width: 700px) {
+  #content form > table[width] { width: 100% !important; }
+  /* la tabla del formulario se vuelve una sola columna: etiqueta arriba, campo abajo */
+  #content table.padded, #content table.padded > tbody,
+  #content table.padded > tbody > tr, #content table.padded > tbody > tr > td {
+    display: block; width: 100% !important; height: auto !important; box-sizing: border-box;
+  }
+  #content table.padded > tbody > tr > td { padding: .3rem 0; }
+  #content input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="reset"]),
+  #content select, #content textarea { max-width: 100%; box-sizing: border-box; }
+  #content .select2-container { max-width: 100% !important; }
+  #content hr { max-width: 100%; }
+  /* Consultar estado de un ticket: formulario arriba, indicaciones abajo */
+  #clientLogin > div[style*="table-row"] { display: block !important; }
+  #clientLogin .login-box, #clientLogin .instructions {
+    display: block; width: auto; margin: 0; padding: 0; border: 0;
+  }
+  #clientLogin .instructions { margin-top: 1rem; }
+  #clientLogin .login-box input[type="text"] { width: 100%; }
+}
+
+/* iPhone hace zoom al tocar un campo con letra menor a 16 px: se evita
+   dejando los campos en 16 px en pantallas tactiles chicas. */
+@media (max-width: 820px) and (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea, .redactor-in { font-size: 16px !important; }
+}

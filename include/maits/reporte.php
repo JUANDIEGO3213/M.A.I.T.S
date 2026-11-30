@@ -111,16 +111,32 @@ class MaitsReporte {
     }
 
     /** Lee y valida las opciones del formulario */
+    /** Texto de un campo del formulario: '' si no viene o si llega un arreglo (POST armado a mano) */
+    private static function texto($post, $campo, $g = null) {
+        $v = $post[$campo] ?? null;
+        if ($g !== null)
+            $v = is_array($v) ? ($v[$g] ?? null) : null;
+        return is_scalar($v) ? trim((string) $v) : '';
+    }
+
+    /** ¿"AAAA-MM-DD" es una fecha que existe? (rechaza 2026-02-31) */
+    static function fechaValida($d) {
+        return is_string($d) && preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $d, $m)
+            && checkdate((int) $m[2], (int) $m[3], (int) $m[1]) && $m[1] >= 2000 && $m[1] <= 2100;
+    }
+
     static function leerOpciones($post, &$errores) {
-        $o = array('grupos' => array(), 'fecha' => !empty($post['fecha_reporte']),
-            'formato' => in_array($post['formato'] ?? '', array('xlsx', 'pdf', 'csv')) ? $post['formato'] : 'xlsx');
+        $post = is_array($post) ? $post : array();
+        $formato = self::texto($post, 'formato');
+        $o = array('grupos' => array(), 'fecha' => self::texto($post, 'fecha_reporte') !== '',
+            'formato' => in_array($formato, array('xlsx', 'pdf', 'csv'), true) ? $formato : 'xlsx');
         $creados = null;
         foreach (array_keys(self::$grupos) as $g) {
-            if (empty($post['incluir'][$g]))
+            if (self::texto($post, 'incluir', $g) === '')
                 continue;
-            $p = $post['periodo'][$g] ?? 'todos';
-            $desde = $post['desde'][$g] ?? '';
-            $hasta = $post['hasta'][$g] ?? '';
+            $p = self::texto($post, 'periodo', $g) ?: 'todos';
+            $desde = self::texto($post, 'desde', $g);
+            $hasta = self::texto($post, 'hasta', $g);
             if ($p == 'igual') {
                 if ($creados === null) {
                     $errores['periodo'][$g] = 'Para usar "el mismo periodo que Creados", también marca "Creados".';
@@ -129,8 +145,7 @@ class MaitsReporte {
                 list($p, $desde, $hasta) = $creados;
             }
             if ($p == 'rango') {
-                $ok = function ($d) { return preg_match('/^\d{4}-\d{2}-\d{2}$/', $d) && strtotime($d); };
-                if (!$ok($desde) || !$ok($hasta))
+                if (!self::fechaValida($desde) || !self::fechaValida($hasta))
                     $errores['periodo'][$g] = 'Escribe la fecha de inicio y la fecha final.';
                 elseif ($desde > $hasta)
                     $errores['periodo'][$g] = 'La fecha de inicio es después de la fecha final.';
@@ -145,8 +160,8 @@ class MaitsReporte {
             $errores['grupos'] = 'Marca al menos un grupo: Creados, Abiertos o Cerrados.';
 
         $disponibles = self::columnasDisponibles();
-        $o['columnas'] = array_values(array_filter((array) ($post['columnas'] ?? array()),
-            function ($c) use ($disponibles) { return isset($disponibles[$c]); }));
+        $o['columnas'] = array_values(array_unique(array_filter((array) ($post['columnas'] ?? array()),
+            function ($c) use ($disponibles) { return is_string($c) && isset($disponibles[$c]); })));
         if (!$o['columnas'])
             $errores['columnas'] = 'Elige al menos una columna.';
         return $o;
@@ -594,6 +609,13 @@ class MaitsReporte {
             default:     $datos = $this->excel(); $tipo = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
         }
         $nombre = $this->nombreArchivo();
+        if (class_exists('MaitsBitacora')) {
+            $resumen = array();
+            foreach (array_keys($this->opciones['grupos']) as $g)
+                $resumen[] = sprintf('%s: %d (%s)', self::$grupos[$g][0], $this->contar($g), $this->descripcionPeriodo($g));
+            MaitsBitacora::registrar('Reporte generado', sprintf('Reporte %s con %d columnas. %s.',
+                strtoupper($this->opciones['formato']), count($this->opciones['columnas']), implode('; ', $resumen)));
+        }
         header('Content-Type: ' . $tipo);
         header('Content-Disposition: attachment; filename="' . str_replace('"', '', $nombre)
             . '"; filename*=UTF-8\'\'' . rawurlencode($nombre));

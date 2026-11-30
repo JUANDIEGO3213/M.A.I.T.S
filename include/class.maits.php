@@ -89,6 +89,42 @@ class MaitsEquipos {
             ->order_by('name');
     }
 
+    /**
+     * Líder y miembros de varios equipos con 2 consultas en total.
+     * Antes cada equipo hacía su propia consulta de miembros, otra de líder
+     * y otra por el departamento de cada miembro (N+1).
+     * Devuelve [team_id => ['lider' => Staff|null, 'miembros' => Staff[]]].
+     */
+    static function detalles($equipos) {
+        $res = array();
+        $lideres = array();
+        foreach ($equipos as $t) {
+            $res[$t->getId()] = array('lider' => null, 'miembros' => array());
+            if ($t->lead_id)
+                $lideres[$t->getId()] = (int) $t->lead_id;
+        }
+        if (!$res)
+            return $res;
+
+        $agentes = array();
+        foreach (TeamMember::objects()
+                ->filter(array('team_id__in' => array_keys($res)))
+                ->select_related('staff', 'staff__dept')
+                ->order_by('staff__firstname', 'staff__lastname') as $m) {
+            if (!$m->staff)
+                continue;
+            $res[$m->team_id]['miembros'][] = $m->staff;
+            $agentes[$m->staff_id] = $m->staff;
+        }
+        // líderes que no son miembros (normalmente ya vienen en la consulta anterior)
+        if ($faltan = array_diff(array_unique($lideres), array_keys($agentes)))
+            foreach (Staff::objects()->filter(array('staff_id__in' => $faltan)) as $s)
+                $agentes[$s->getId()] = $s;
+        foreach ($lideres as $tid => $sid)
+            $res[$tid]['lider'] = $agentes[$sid] ?? null;
+        return $res;
+    }
+
     /** Agentes activos para elegir líder/miembros */
     static function agentesActivos() {
         return Staff::objects()
@@ -151,11 +187,36 @@ class MaitsEquipos {
         if ($errors)
             return false;
 
+        $nuevo = !$team->getId();
         $ok = $team->update($datos, $errors);
         if (isset($errors['name']))
             $errors['nombre'] = ($errors['name'] == __('Team name already exists'))
                 ? 'Ya existe un equipo con ese nombre.' : $errors['name'];
+        if ($ok)
+            MaitsBitacora::registrar($nuevo ? 'Equipo creado' : 'Equipo modificado',
+                sprintf('Equipo "%s" (id %d): líder %d, miembros %s.', $datos['name'],
+                    $team->getId(), $lider, implode(', ', $miembros)));
         return $ok;
+    }
+}
+
+/**
+ * Bitácora de acciones de M.A.I.T.S en Administración → Panel de control →
+ * Registros del sistema (quién creó un reporte, cambió un equipo o la lista
+ * de censuras). Se guarda aunque el nivel de registro sea "Error", porque
+ * son pocas acciones y sirven para auditoría (los reportes llevan datos
+ * personales: nombres y correos).
+ */
+class MaitsBitacora {
+    static function registrar($titulo, $detalle) {
+        global $ost, $thisstaff;
+        if (!$ost)
+            return false;
+        $quien = ($thisstaff instanceof Staff)
+            ? sprintf('%s (%s)', $thisstaff->getName(), $thisstaff->getUserName()) : 'sistema';
+        $ip = $_SERVER['REMOTE_ADDR'] ?? '';
+        return $ost->log(LOG_INFO, 'M.A.I.T.S: ' . $titulo,
+            sprintf('%s Hecho por %s desde %s.', $detalle, $quien, $ip), false, true);
     }
 }
 

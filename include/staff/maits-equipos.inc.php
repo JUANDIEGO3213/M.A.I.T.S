@@ -111,7 +111,10 @@ if (in_array($accion, array('nuevo', 'editar'))) {
 //  Gestionar: lista de todos los equipos
 // ===================================================================
 if ($accion == 'gestionar') {
-    $equipos = Team::objects()->order_by('name');
+    $equipos = array();
+    foreach (Team::objects()->order_by('name') as $t)
+        $equipos[] = $t;
+    $info = MaitsEquipos::detalles($equipos);   // líder y miembros en 2 consultas
 ?>
 <div class="maits-pagina">
   <div class="maits-titulo-fila">
@@ -124,10 +127,11 @@ if ($accion == 'gestionar') {
     <thead><tr><th>Equipo</th><th>Líder</th><th>Miembros</th><th>Estado</th><th></th></tr></thead>
     <tbody>
     <?php foreach ($equipos as $t) {
-        $miembros = $t->getMembers(); ?>
+        $miembros = $info[$t->getId()]['miembros'];
+        $lider = $info[$t->getId()]['lider']; ?>
       <tr>
         <td><strong><?php echo $h($t->getName()); ?></strong></td>
-        <td><?php echo $t->getLead() ? $nombre($t->getLead()) : '<span class="faded">Sin líder</span>'; ?></td>
+        <td><?php echo $lider ? $nombre($lider) : '<span class="faded">Sin líder</span>'; ?></td>
         <td><?php echo count($miembros); ?>
           <span class="faded"><?php echo $h(implode(', ', array_map(function ($s) { return $s->getName(); }, array_slice($miembros, 0, 4))))
             . (count($miembros) > 4 ? '…' : ''); ?></span></td>
@@ -135,7 +139,7 @@ if ($accion == 'gestionar') {
         <td class="maits-derecha"><a class="maits-btn chico" href="equipos.php?a=editar&amp;id=<?php echo $t->getId(); ?>"><i class="icon-edit"></i> Editar</a></td>
       </tr>
     <?php }
-    if (!$equipos->count()) { ?>
+    if (!$equipos) { ?>
       <tr><td colspan="5" class="maits-vacio">Todavía no hay equipos. Presiona <strong>Crear equipo</strong> para hacer el primero.</td></tr>
     <?php } ?>
     </tbody>
@@ -149,7 +153,10 @@ if ($accion == 'gestionar') {
 //  Mi área: departamentos y equipos del agente
 // ===================================================================
 $deptos = MaitsEquipos::departamentosDe($thisstaff);
-$equipos = MaitsEquipos::equiposDe($thisstaff);
+$equipos = array();
+foreach (MaitsEquipos::equiposDe($thisstaff) as $t)
+    $equipos[] = $t;
+$info = MaitsEquipos::detalles($equipos);   // líder, miembros y su departamento en 2 consultas
 ?>
 <div class="maits-pagina">
   <div class="maits-titulo-fila">
@@ -197,7 +204,8 @@ $equipos = MaitsEquipos::equiposDe($thisstaff);
   <div class="maits-tarjetas">
   <?php $n = 0;
   foreach ($equipos as $t) { $n++;
-      $lider = $t->getLead(); ?>
+      $lider = $info[$t->getId()]['lider'];
+      $miembros = $info[$t->getId()]['miembros']; ?>
     <section class="maits-tarjeta">
       <header>
         <strong><?php echo $h($t->getName()); ?></strong>
@@ -206,9 +214,9 @@ $equipos = MaitsEquipos::equiposDe($thisstaff);
       <dl>
         <dt>Líder</dt><dd><?php echo $lider ? $nombre($lider) . ($lider->getId() == $thisstaff->getId() ? ' <em>(tú)</em>' : '') : '<span class="faded">Sin líder</span>'; ?></dd>
       </dl>
-      <div class="maits-sub">Miembros (<?php echo count($t->getMembers()); ?>)</div>
+      <div class="maits-sub">Miembros (<?php echo count($miembros); ?>)</div>
       <ul class="maits-personas">
-        <?php foreach ($t->getMembers() as $s) { ?>
+        <?php foreach ($miembros as $s) { ?>
         <li><span><?php echo $nombre($s); ?><?php if ($s->getId() == $thisstaff->getId()) echo ' <em>(tú)</em>'; ?></span>
             <small><?php echo $s->getDept() ? $h($s->getDept()->getName()) : ''; ?></small></li>
         <?php } ?>

@@ -50,7 +50,7 @@ if (osTicket::is_ie())
     <link type="text/css" rel="stylesheet" href="<?php echo ROOT_PATH; ?>css/rtl.css?8d38b06"/>
     <link type="text/css" rel="stylesheet" href="<?php echo ROOT_PATH; ?>css/select2.min.css?8d38b06"/>
     <!-- Estilos de M.A.I.T.S (van al final para tener prioridad) -->
-    <link rel="stylesheet" href="<?php echo ASSETS_PATH; ?>css/maits.css?v=3" media="screen"/>
+    <link rel="stylesheet" href="<?php echo ASSETS_PATH; ?>css/maits.css?v=4" media="screen"/>
     <!-- Favicons -->
     <link rel="icon" type="image/png" href="<?php echo ROOT_PATH ?>images/oscar-favicon-32x32.png" sizes="64x64" />
     <link rel="icon" type="image/png" href="<?php echo ROOT_PATH ?>images/oscar-favicon-16x16.png" sizes="16x16" />
