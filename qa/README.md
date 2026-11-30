@@ -29,6 +29,11 @@ for w in 0 1 2 3; do php qa/datos_tickets.php 5000 $((w*5000)) & done; wait   # 
 MAITS_URL=http://localhost:8081 python3 qa/test_reportes.py
 MAITS_URL=http://localhost:8081 python3 qa/test_equipos.py
 
+# 4. Revisión de seguridad (noviembre 2026, ver REVISION-SEGURIDAD-2026-11.md)
+php qa/pruebas_maits.php                                    # 52 pruebas de lógica, sin navegador
+MAITS_URL=http://localhost:8081 MAITS_DB=nombre_bd \
+  MAITS_AGENTE=agente1 MAITS_AGENTE_PW='Agente1#2026x' python3 qa/test_seguridad.py   # 24 pruebas web
+
 # 4. Medir tiempo y memoria de un reporte
 php -d memory_limit=128M qa/perfil_reporte.php adminqa xlsx
 php qa/perfil_reporte.php adminqa pdf rango 2026-10-01 2026-10-31

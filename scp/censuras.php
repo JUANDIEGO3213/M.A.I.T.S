@@ -10,7 +10,7 @@ require('admin.inc.php');
 require_once(INCLUDE_DIR.'maits/censura.php');
 
 $errors = array();
-$accion = $_REQUEST['a'] ?? '';
+$accion = is_string($_REQUEST['a'] ?? null) ? $_REQUEST['a'] : '';
 $palabra = null;
 $prueba = null;
 
@@ -22,8 +22,11 @@ if ($_POST) {
     switch ($_POST['do'] ?? '') {
     case 'agregar':
         $errores = array();
-        $agregadas = MaitsCensura::agregar($_POST['palabras'] ?? '', (string) $thisstaff->getName(), $errores);
+        $agregadas = MaitsCensura::agregar(is_scalar($_POST['palabras'] ?? null) ? (string) $_POST['palabras'] : '',
+            (string) $thisstaff->getName(), $errores);
         $texto = '';
+        if ($agregadas)
+            MaitsBitacora::registrar('Censuras agregadas', 'Palabras: ' . implode(', ', $agregadas) . '.');
         if ($agregadas) {
             $texto = (count($agregadas) == 1)
                 ? sprintf('Se agregó la censura "%s".', Format::htmlchars($agregadas[0]))
@@ -48,9 +51,11 @@ if ($_POST) {
 
     case 'editar':
         $error = null;
-        if ($palabra && MaitsCensura::editar($palabra['id'], $_POST['palabra'] ?? '', $error)) {
+        $nueva = is_scalar($_POST['palabra'] ?? null) ? (string) $_POST['palabra'] : '';
+        if ($palabra && MaitsCensura::editar($palabra['id'], $nueva, $error)) {
+            MaitsBitacora::registrar('Censura editada', sprintf('"%s" ahora es "%s".', $palabra['palabra'], trim($nueva)));
             $_SESSION['::sysmsgs']['msg'] = sprintf('Se guardó la censura "%s".',
-                Format::htmlchars(trim($_POST['palabra'])));
+                Format::htmlchars(trim($nueva)));
             Http::redirect('censuras.php');
         }
         $errors['palabra'] = $error;
@@ -58,11 +63,17 @@ if ($_POST) {
         break;
 
     case 'mass_process':
-        $ids = (isset($_POST['ids']) && is_array($_POST['ids'])) ? $_POST['ids'] : array();
+        $ids = MaitsCensura::soloIds($_POST['ids'] ?? array());
         if (!$ids) {
             $errors['err'] = 'Marca al menos una palabra para eliminarla.';
-        } elseif (strtolower($_POST['a'] ?? '') == 'delete') {
+        } elseif (($_POST['a'] ?? '') === 'delete') {
+            $nombres = array();
+            foreach (MaitsCensura::todas() as $p)
+                if (in_array($p['id'], $ids, true))
+                    $nombres[] = $p['palabra'];
             $n = MaitsCensura::eliminar($ids);
+            if ($n)
+                MaitsBitacora::registrar('Censuras eliminadas', 'Palabras: ' . implode(', ', $nombres) . '.');
             $_SESSION['::sysmsgs']['msg'] = ($n == 1)
                 ? 'Se eliminó 1 censura.' : sprintf('Se eliminaron %d censuras.', $n);
             Http::redirect('censuras.php');
@@ -70,10 +81,8 @@ if ($_POST) {
         break;
 
     case 'probar':
-        $prueba = array(
-            'original' => (string) ($_POST['texto'] ?? ''),
-            'resultado' => MaitsCensura::texto((string) ($_POST['texto'] ?? '')),
-        );
+        $t = is_scalar($_POST['texto'] ?? null) ? mb_substr((string) $_POST['texto'], 0, 5000) : '';
+        $prueba = array('original' => $t, 'resultado' => MaitsCensura::texto($t));
         break;
     }
 }

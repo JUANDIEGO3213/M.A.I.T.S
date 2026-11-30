@@ -41,6 +41,7 @@ class MaitsCensura {
 
     private static $exactas = null;   // normalizada => true
     private static $prefijos = null;  // lista de prefijos normalizados
+    private static $lista = null;     // todas() ya leída en esta petición
 
     /* ---------------- Normalización ---------------- */
 
@@ -86,6 +87,8 @@ class MaitsCensura {
 
     /** Todas las palabras: id, palabra, clave, por, creada, actualizada */
     static function todas() {
+        if (self::$lista !== null)
+            return self::$lista;
         self::asegurarLista();
         $res = db_query('SELECT id, `key`, value, updated FROM '.CONFIG_TABLE
             .' WHERE namespace='.db_input(self::NS).' AND `key` NOT LIKE '.db_input('\_\_%'));
@@ -103,7 +106,7 @@ class MaitsCensura {
             );
         }
         usort($lista, function($a, $b) { return strcmp($a['clave'], $b['clave']); });
-        return $lista;
+        return self::$lista = $lista;
     }
 
     static function buscar($id) {
@@ -130,7 +133,7 @@ class MaitsCensura {
     }
 
     static function reiniciarCache() {
-        self::$exactas = self::$prefijos = null;
+        self::$exactas = self::$prefijos = self::$lista = null;
     }
 
     /* ---------------- Validar / agregar / editar / eliminar ---------------- */
@@ -175,8 +178,10 @@ class MaitsCensura {
                 $errores[$palabra] = $e;
                 continue;
             }
-            if (self::insertar($palabra, $autor))
+            if (self::insertar($palabra, $autor)) {
                 $agregadas[] = $palabra;
+                self::reiniciarCache();
+            }
             else
                 $errores[$palabra] = 'No se pudo guardar.';
         }
@@ -204,8 +209,15 @@ class MaitsCensura {
         return (bool) $ok;
     }
 
+    /** Solo números enteros positivos (intval() de un arreglo daría 1) */
+    static function soloIds($ids) {
+        return array_values(array_unique(array_filter(array_map(function ($v) {
+            return (is_int($v) || (is_string($v) && ctype_digit($v))) ? (int) $v : 0;
+        }, (array) $ids))));
+    }
+
     static function eliminar(array $ids) {
-        $ids = array_filter(array_map('intval', $ids));
+        $ids = self::soloIds($ids);
         if (!$ids) return 0;
         db_query('DELETE FROM '.CONFIG_TABLE.' WHERE namespace='.db_input(self::NS)
             .' AND `key` NOT LIKE '.db_input('\_\_%')
