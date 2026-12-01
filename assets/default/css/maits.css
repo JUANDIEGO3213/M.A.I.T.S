@@ -2,8 +2,9 @@
    M.A.I.T.S - Estilos del portal de usuarios
    ---------------------------------------------------------------------
    Se carga DESPUES de theme.css, asi que lo que aqui se define tiene
-   prioridad. El fondo (fondo MAITS.jpg) y el recuadro translucido
-   (#container) se definen en theme.css y NO se modifican aqui.
+   prioridad. Colores, letra y acomodo del encabezado siguen el Manual de
+   Identidad Grafica TecNM 2025 (1.2, 1.3, 2.3 y 5.2): ya no se usa la imagen
+   de fondo (fondo MAITS.jpg) ni el recuadro translucido.
 
    Tamano adaptable: en lugar de "zoom" (que descuadraba las ventanas
    emergentes), todo se mide en "rem" y el tamano base del texto crece
@@ -52,12 +53,15 @@
 :root {
   --azul: #1b396a;          /* azul oficial TecNM, Pantone 294 C (manual 2.3) */
   --azul-oscuro: #12284c;
-  --azul-claro: #e9eef7;    /* fondos suaves */
-  --turquesa: #4fd6dc;      /* el mismo tono de las figuras del fondo */
-  --turquesa-texto: #0a6d74;/* turquesa oscuro para texto sobre blanco */
+  --azul-claro: #e8ecf3;    /* azul 294 C muy claro, para fondos suaves */
+  --dorado: #a57f2c;        /* Pantone 1255 C (manual 1.2): lineas y detalles */
+  --dorado-claro: #e6d194;  /* Pantone 7402 C (manual 1.2): resaltar acciones */
+  --dorado-hover: #d9bd6a;
+  --gris-tecnm: #807e82;    /* Pantone Cool Gray 10 C (manual 2.3) */
+  --fondo: #f1f1f2;         /* Cool Gray 10 al 10 %: fondo de la pagina */
   --tinta: #1b2433;         /* texto normal */
-  --gris: #556074;          /* textos de ayuda */
-  --borde: #c5ccd8;
+  --gris: #5b5a5e;          /* Cool Gray 10 oscurecido para que se lea bien (contraste AA) */
+  --borde: #d1d0d4;
   --hoja: #ffffff;
   --ok: #1d6b45;   --ok-fondo: #e2f3e9;
   --aviso: #8a5a00; --aviso-fondo: #fff4d6;
@@ -82,29 +86,41 @@ body, input, select, textarea, button {
   color: var(--tinta);
 }
 
-/* ---------- Recuadro principal (solo medidas; el color queda igual) ---------- */
+/* ---------- Pagina: fondo gris claro del manual, sin imagen ---------- */
+html, body {
+  background: var(--fondo) none !important;
+}
+/* El pie azul queda abajo aunque la pagina sea corta */
+body { display: flex; flex-direction: column; min-height: 100vh; }
+body > #container { flex: 1 0 auto; }
+body > #footer { flex-shrink: 0; }
+/* Franjas a todo lo ancho (como la plantilla web del TecNM) con el contenido
+   centrado en 64rem: --lado es el margen que deja ese ancho centrado. */
 #container {
-  width: min(64rem, calc(100% - 2rem));
+  --lado: max(1.25rem, calc((100% - 64rem) / 2));
+  width: 100%;
+  max-width: none;
+  margin: 0;
   box-sizing: border-box;
-  padding-bottom: 1.25rem;
-  border-radius: 0 0 var(--radio) var(--radio);
+  padding-bottom: 2rem;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
 }
 
 /* ---------- Encabezado ---------- */
+/* ---------- Encabezado (manual 5.2): franja blanca, logotipos a la izquierda ---------- */
 #header {
   height: auto;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;   /* logo | logos | cuenta */
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
   gap: .75rem 1.5rem;
-  padding: .75rem 1.25rem;
+  padding: .85rem var(--lado);
+  background: #fff;
 }
-#header #logo { grid-column: 1; grid-row: 1; }
-#header .maits-institucional { grid-column: 2; grid-row: 1; justify-self: center; }
-#header .maits-cuenta { grid-column: 3; grid-row: 1; justify-self: end; }
-/* Con sesion iniciada (Hola, nombre - Mi perfil - Cerrar sesion) no cabe
-   junto a los logos: pasa a su propio renglon, a la derecha */
-#header .maits-cuenta.maits-con-sesion { grid-column: 1 / -1; grid-row: 2; margin-top: -.25rem; }
+#header .maits-cuenta { margin-left: auto; }
 #header #logo { height: auto; display: block; float: none; }
 #header #logo .valign-helper { display: none; }
 #header #logo img {
@@ -127,13 +143,10 @@ body, input, select, textarea, button {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: .5rem var(--sep);
-  margin: 0 auto;
-  padding: .5rem calc(var(--sep) * .9);
-  background: #fff;
-  border-radius: var(--radio);
-  box-shadow: 0 1px 6px rgba(0, 0, 0, .15);
+  margin: 0;
+  padding: 0;
 }
 .maits-inst-grupo { display: inline-flex; align-items: center; gap: var(--sep); }
 .maits-institucional img { display: block; width: auto; max-width: none; }
@@ -142,11 +155,7 @@ body, input, select, textarea, button {
 .maits-inst-tecnm { height: calc(var(--h) * .81); min-height: 1cm; }
 .maits-inst-its   { height: calc(var(--h) * .81 * .8); }
 
-/* Pantallas medianas: los logos pasan a su propio renglon, centrados */
-@media (max-width: 1060px) {
-  #header .maits-institucional { grid-column: 1 / -1; grid-row: 2; justify-self: stretch; }
-  #header .maits-cuenta.maits-con-sesion { grid-column: 2 / -1; grid-row: 1; margin-top: 0; }
-}
+
 .maits-cuenta {
   display: flex;
   align-items: center;
@@ -173,19 +182,49 @@ body, input, select, textarea, button {
 #header .flag { display: inline-block; }
 
 /* ---------- Menu ---------- */
+/* ---------- Barra azul institucional (manual 2.3 y 5.2) ---------- */
 #nav {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: .4rem;
   height: auto;
-  margin: 0 1.25rem;
-  padding: .45rem .5rem;
+  margin: 0;
+  padding: .5rem var(--lado);
   background: var(--azul);
   border: 0;
-  border-radius: var(--radio);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, .25);
+  border-bottom: 3px solid var(--dorado);   /* linea dorada, como la que separa los logotipos */
+  border-radius: 0;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .18);
   white-space: normal;
+}
+/* Nombre del sistema (antes era una imagen): letra del manual (1.3) */
+#nav li.maits-marca a,
+.rtl #nav li.maits-marca a {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  margin-right: .6rem;
+  padding: .15rem 1.1rem .15rem 0;
+  border-radius: 0;
+  border-right: 1px solid rgba(255, 255, 255, .3);
+  background: none;
+}
+#nav li.maits-marca a:hover { background: none; }
+.maits-marca-nombre {
+  font-family: var(--titulo);
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: .06em;
+  line-height: 1.1;
+  color: #fff;
+}
+.maits-marca-sub {
+  font-size: .68rem;
+  font-weight: 600;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--dorado-claro);
 }
 #nav li { display: block; }
 #nav li a,
@@ -211,9 +250,9 @@ body, input, select, textarea, button {
 #nav li a i { font-size: 1.05em; width: 1.1em; text-align: center; }
 
 /* "Crear un ticket" resalta siempre: es la accion principal del sitio */
-#nav li a.new { background: var(--turquesa); color: var(--azul-oscuro); font-weight: 700; }
-#nav li a.new:hover { background: #7fe3e7; }
-#nav li a.new.active { background: #fff; box-shadow: inset 0 0 0 3px var(--turquesa); }
+#nav li a.new { background: var(--dorado-claro); color: var(--azul-oscuro); font-weight: 700; }
+#nav li a.new:hover { background: var(--dorado-hover); }
+#nav li a.new.active { background: #fff; box-shadow: inset 0 0 0 3px var(--dorado-claro); }
 
 #nav li.maits-nav-agentes { margin-left: auto; }
 #nav li a.agent { font-size: .9rem; opacity: .9; border: 1px solid rgba(255, 255, 255, .45); }
@@ -221,7 +260,7 @@ body, input, select, textarea, button {
   min-width: 1.4em;
   padding: 0 .4em;
   border-radius: 999px;
-  background: var(--turquesa);
+  background: var(--dorado-claro);
   color: var(--azul-oscuro);
   font-size: .8em;
   font-weight: 700;
@@ -231,12 +270,15 @@ body, input, select, textarea, button {
 
 /* ---------- Hoja blanca donde va el contenido ---------- */
 #content {
-  margin: 1.25rem 1.25rem 0;
+  width: min(64rem, calc(100% - 2.5rem));
+  box-sizing: border-box;
+  margin: 1.5rem auto 0;
   padding: 1.75rem 2rem;
   min-height: 0;
   background: var(--hoja);
   border-radius: var(--radio);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, .18);
+  border: 1px solid var(--borde);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .06);
 }
 #content > :first-child { margin-top: 0; }
 
@@ -251,7 +293,7 @@ h1, #content h1 {
 h2, #content h2 { color: var(--azul); font-size: 1.35rem; line-height: 1.25; margin: 1.5rem 0 .5rem; }
 h3 { font-size: 1.1rem; }
 .maits-ayuda { color: var(--gris); font-size: .95rem; margin: .25rem 0 1rem; }
-a { color: var(--turquesa-texto); }
+a { color: var(--azul); }
 #content hr { border-top: 1px solid #dfe3ea; margin: 1.5rem 0; }
 
 /* ---------- Mensajes de aviso ---------- */
@@ -319,7 +361,7 @@ font.error, .error { color: var(--error); }
 
 /* Enfoque visible con teclado */
 a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
-  outline: 3px solid var(--turquesa);
+  outline: 3px solid var(--dorado);
   outline-offset: 2px;
 }
 
@@ -342,8 +384,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 }
 #content select { min-height: 2.75rem; }
 #content input:focus, #content select:focus, #content textarea:focus {
-  border-color: var(--turquesa-texto);
-  box-shadow: 0 0 0 3px rgba(79, 214, 220, .35);
+  border-color: var(--azul);
+  box-shadow: 0 0 0 3px rgba(165, 127, 44, .35);   /* dorado 1255 C */
   outline: none;
 }
 #content label, #content .form-header b, #content td > label { font-weight: 700; }
@@ -368,7 +410,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   width: 2.1rem;
   height: 2.1rem;
   border-radius: 50%;
-  background: var(--turquesa);
+  background: var(--dorado-claro);
   color: var(--azul-oscuro);
   font-size: 1.1rem;
   font-weight: 700;
@@ -535,7 +577,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 #ticketInfo h1 { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; }
 #ticketInfo h1 small { color: var(--gris); font-size: 1.1rem; font-weight: 400; }
 #ticketInfo h1 .pull-right { margin-left: auto; float: none; }
-#ticketInfo h1 .refresh { color: var(--turquesa-texto); }
+#ticketInfo h1 .refresh { color: var(--azul); }
 #ticketInfo > tbody > tr > td { padding: 0 .4rem .75rem; }
 .infoTable { border: 1px solid var(--borde); border-radius: 8px; border-collapse: separate; overflow: hidden; }
 .infoTable .headline, .custom-data .headline { padding: .55rem .75rem; background: var(--azul-claro); color: var(--azul); font-weight: 700; }
@@ -567,25 +609,39 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 }
 
 /* ---------- Pie de pagina ---------- */
-#footer { font-size: .85rem; padding-bottom: 1rem; }
-#footer p { margin-top: 1rem; }
+/* Franja azul a todo lo ancho, como el pie del manual (5.3) sin la parte de Gobierno */
+#footer {
+  width: auto;
+  margin: 0;
+  padding: 1.1rem 1.25rem 1.25rem;
+  background: var(--azul);
+  border-top: 3px solid var(--dorado);
+  color: #fff;
+  font-size: .85rem;
+  text-align: center;
+}
+#footer p { margin: 0 0 .5rem; color: #fff; }
+#footer a { color: #fff; }
 
 /* ---------- Celular ---------- */
 @media (max-width: 600px) {
-  #container { width: calc(100% - 1rem); }
-  /* Celular: Educacion arriba; TecNM e ITS abajo (sin linea dorada) */
-  .maits-institucional { --h: 3.2rem; padding: .6rem .75rem; }
+  #container { --lado: .75rem; }
+  /* Celular: logotipos centrados (Educacion arriba; TecNM e ITS abajo, sin
+     linea dorada) y la cuenta debajo */
+  .maits-institucional { --h: 3.2rem; justify-content: center; }
   .maits-inst-linea { display: none; }
-  #header { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
-  #header #logo, #header .maits-cuenta, #header .maits-cuenta.maits-con-sesion,
-  #header .maits-institucional { grid-column: 1; grid-row: auto; justify-self: center; margin-top: 0; }
-  #header .maits-cuenta { justify-content: center; order: 1; }
-  #header .maits-institucional { order: 2; }
+  #header { flex-direction: column; justify-content: center; text-align: center; }
+  #header .maits-cuenta { margin-left: 0; justify-content: center; }
   /* "Hola, nombre" en su renglon y los dos botones juntos debajo */
   .maits-cuenta .maits-hola { flex-basis: 100%; margin: 0 0 .15rem; }
-  #nav { margin: 0 .5rem; }
+  /* Barra azul: el nombre del sistema ocupa su renglon y el menu va debajo */
+  #nav li.maits-marca { flex-basis: 100%; }
+  #nav li.maits-marca a, .rtl #nav li.maits-marca a {
+    align-items: center; margin: 0 0 .25rem; padding: .15rem 0 .45rem;
+    border-right: 0; border-bottom: 1px solid rgba(255, 255, 255, .25); width: 100%;
+  }
   #nav li.maits-nav-agentes { margin-left: 0; }
-  #content { margin: 1rem .5rem 0; padding: 1.25rem 1rem; }
+  #content { width: calc(100% - 1rem); margin-top: 1rem; padding: 1.25rem 1rem; }
   h1, #content h1 { font-size: 1.5rem; }
   .maits-datos { grid-template-columns: 1fr; }
 
@@ -631,6 +687,7 @@ a.maits-boton:hover,
 #landing_page .thread-body :not([class*="icon-"]) { font-family: var(--letra) !important; }
 #landing_page .thread-body h1:not([class*="icon-"]),
 #landing_page .thread-body h1 :not([class*="icon-"]) { font-family: var(--titulo) !important; }
+#landing_page .thread-body h1, #landing_page .thread-body h1 * { color: var(--azul) !important; }
 
 /* ---------- Celular y tablet chica: formularios que no quepan ----------
    Registro, Mi perfil y "Consultar estado" usan tablas de osTicket con

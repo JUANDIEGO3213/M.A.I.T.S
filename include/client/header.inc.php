@@ -50,7 +50,7 @@ if (osTicket::is_ie())
     <link type="text/css" rel="stylesheet" href="<?php echo ROOT_PATH; ?>css/rtl.css?8d38b06"/>
     <link type="text/css" rel="stylesheet" href="<?php echo ROOT_PATH; ?>css/select2.min.css?8d38b06"/>
     <!-- Estilos de M.A.I.T.S (van al final para tener prioridad) -->
-    <link rel="stylesheet" href="<?php echo ASSETS_PATH; ?>css/maits.css?v=4" media="screen"/>
+    <link rel="stylesheet" href="<?php echo ASSETS_PATH; ?>css/maits.css?v=5" media="screen"/>
     <!-- Favicons -->
     <link rel="icon" type="image/png" href="<?php echo ROOT_PATH ?>images/oscar-favicon-32x32.png" sizes="64x64" />
     <link rel="icon" type="image/png" href="<?php echo ROOT_PATH ?>images/oscar-favicon-16x16.png" sizes="16x16" />
@@ -100,13 +100,12 @@ if (osTicket::is_ie())
         elseif($ost->getNotice())
             echo sprintf('<div class="notice_bar">%s</div>', $ost->getNotice());
         ?>
+        <?php
+        // [M.A.I.T.S] Encabezado segun el Manual de Identidad TecNM 2025 (5.2):
+        // franja blanca con los logotipos a la izquierda y la cuenta a la derecha;
+        // debajo, la barra azul institucional con el nombre del sistema y el menu.
+        // (Sin el cintillo de Gobierno de Mexico: el sitio no es de gobierno.) ?>
         <div id="header">
-            <a id="logo" href="<?php echo ROOT_PATH; ?>index.php"
-            title="Ir al inicio">
-                <span class="valign-helper"></span>
-                <img src="<?php echo ROOT_PATH; ?>logo.php" border=0 alt="<?php
-                echo $ost->getConfig()->getTitle(); ?>">
-            </a>
             <?php
             // [M.A.I.T.S] Convivencia de logotipos (Manual de Identidad TecNM 2025,
             // 1.4 "Instituto Tecnologico Federal o Centro" y 3.1 Proporcion):
@@ -164,6 +163,9 @@ if (($all_langs = Internationalization::getConfiguredSystemLanguages())
         <?php
         if($nav){ ?>
         <ul id="nav" class="flush-left">
+            <li class="maits-marca"><a href="<?php echo ROOT_PATH; ?>index.php" title="Ir al inicio"
+                aria-label="M.A.I.T.S, ir al inicio"><span class="maits-marca-nombre">M.A.I.T.S</span><span
+                class="maits-marca-sub">Soporte &middot; Tickets</span></a></li>
             <?php
             // [M.A.I.T.S] Nombres e iconos del menu mas faciles de entender
             $maits_menu = array(
