@@ -58,7 +58,7 @@ if (osTicket::is_ie())
     <link type="text/css" rel="stylesheet" href="<?php echo ROOT_PATH; ?>css/rtl.css?8d38b06"/>
     <link type="text/css" rel="stylesheet" href="<?php echo ROOT_PATH ?>scp/css/translatable.css?8d38b06"/>
     <!-- [M.A.I.T.S] Estilo propio del panel de agentes (va despues de scp.css) -->
-    <link type="text/css" rel="stylesheet" href="<?php echo ROOT_PATH ?>scp/css/maits-agentes.css?v=8"/>
+    <link type="text/css" rel="stylesheet" href="<?php echo ROOT_PATH ?>scp/css/maits-agentes.css?v=9"/>
     <script type="text/javascript" src="<?php echo ROOT_PATH ?>scp/js/maits-agentes.js?v=3"></script>
     <!-- Favicons -->
     <link rel="icon" type="image/png" href="<?php echo ROOT_PATH ?>images/oscar-favicon-32x32.png" sizes="32x32" />
@@ -81,18 +81,22 @@ if (osTicket::is_ie())
         echo sprintf('<div id="notice_bar">%s</div>', $ost->getNotice());
     ?>
     <div id="header">
-        <?php // [M.A.I.T.S] Encabezado: logo, en que panel estas y tu cuenta
-        $maits_admin = isset($nav) && $nav && $nav->isAdminPanel(); ?>
-        <a href="<?php echo ROOT_PATH ?>scp/index.php" class="no-pjax" id="logo" title="Ir a los tickets">
-            <span class="valign-helper"></span>
-            <img src="<?php echo ROOT_PATH ?>scp/logo.php?<?php echo strtotime($cfg->lastModified('staff_logo_id')); ?>" alt="osTicket &mdash; <?php echo __('Customer Support System'); ?>"/>
-        </a>
-        <div class="maits-modo <?php echo $maits_admin ? 'admin' : ''; ?>"
-            title="<?php echo $maits_admin
-                ? 'Aquí se configura el sistema. Los cambios afectan a todos.'
-                : 'Estás en la sección del personal que atiende los tickets.'; ?>">
-            <i class="<?php echo $maits_admin ? 'icon-cogs' : 'icon-briefcase'; ?>"></i>
-            <?php echo $maits_admin ? 'Panel de administración' : 'Panel de agentes'; ?>
+        <?php
+        // [M.A.I.T.S] Encabezado segun el Manual de Identidad TecNM 2025 (5.2), igual
+        // que el portal: franja blanca con los logotipos (1.4) y la cuenta; la barra
+        // azul con el nombre del sistema y las pestanas va en #nav.
+        $maits_admin = isset($nav) && $nav && $nav->isAdminPanel();
+        $maits_logos = ROOT_PATH.'assets/default/images/institucional/'; ?>
+        <div class="maits-institucional" role="img"
+            aria-label="Secretaría de Educación Pública, Tecnológico Nacional de México e Instituto Tecnológico de Saltillo">
+            <span class="maits-inst-grupo">
+                <img class="maits-inst-sep" src="<?php echo $maits_logos; ?>educacion-sep.png" alt="Educación, Secretaría de Educación Pública">
+                <span class="maits-inst-linea" aria-hidden="true"></span>
+            </span>
+            <span class="maits-inst-grupo">
+                <img class="maits-inst-tecnm" src="<?php echo $maits_logos; ?>tecnm.png" alt="Tecnológico Nacional de México">
+                <img class="maits-inst-its" src="<?php echo $maits_logos; ?>its-saltillo.png" alt="Instituto Tecnológico de Saltillo">
+            </span>
         </div>
         <p id="info" class="no-pjax">
             <span class="maits-hola">Hola, <strong><?php echo Format::htmlchars($thisstaff->getFirstName()); ?></strong></span>
@@ -122,6 +126,13 @@ if (osTicket::is_ie())
     <title><?php echo Format::htmlchars($title); ?></title><?php
 } # endif X_PJAX ?>
     <ul id="nav">
+        <?php // [M.A.I.T.S] Nombre del sistema (letra del manual) y en que panel estas
+        $maits_admin = isset($nav) && $nav && $nav->isAdminPanel(); ?>
+        <li class="maits-marca"><a href="<?php echo ROOT_PATH; ?>scp/<?php echo $maits_admin ? 'admin.php' : 'index.php'; ?>"
+            class="no-pjax" title="<?php echo $maits_admin
+                ? 'Panel de administración: aquí se configura el sistema. Los cambios afectan a todos.'
+                : 'Panel de agentes: aquí se atienden los tickets.'; ?>"><span class="maits-marca-nombre">M.A.I.T.S</span><span
+            class="maits-marca-sub"><?php echo $maits_admin ? 'Panel de administración' : 'Panel de agentes'; ?></span></a></li>
 <?php include STAFFINC_DIR . "templates/navigation.tmpl.php"; ?>
     </ul>
     <?php include STAFFINC_DIR . "templates/sub-navigation.tmpl.php"; ?>
